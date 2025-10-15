@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Размеры экрана</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .screen-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+
+        .screen-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .screen-button:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .screen-button:active {
+            transform: translateY(0);
+        }
+
+        .notification-button {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .notification-button:hover {
+            background-color: #e0a800;
+        }
+
+        .geolocation-button {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .geolocation-button:hover {
+            background-color: #138496;
+        }
+
+        .info-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 API Браузера: Размеры экрана</h1>
+
+        <div class="screen-info">
+            <strong>Текущий размер экрана:</strong><br>
+            <span id="currentSize">...</span>
+        </div>
+
+        <button class="screen-button" id="screenSizeBtn">
+            📱 Показать размер экрана
+        </button>
+
+        <!-- Дополнительные кнопки для демонстрации других API -->
+        <button class="screen-button notification-button" id="notificationBtn">
+            🔔 Тест уведомлений
+        </button>
+
+        <button class="screen-button geolocation-button" id="geolocationBtn">
+            📍 Тест геолокации
+        </button>
+
+        <p class="info-text">
+            Размеры обновляются в реальном времени при изменении размера окна
+        </p>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const screenSizeBtn = document.getElementById('screenSizeBtn');
+        const notificationBtn = document.getElementById('notificationBtn');
+        const geolocationBtn = document.getElementById('geolocationBtn');
+        const currentSizeElement = document.getElementById('currentSize');
+
+        // Функция для получения размеров экрана
+        function getScreenSize() {
+            return {
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                availableWidth: screen.availWidth,
+                availableHeight: screen.availHeight,
+                windowWidth: window.innerWidth,
+                windowHeight: window.innerHeight,
+                outerWidth: window.outerWidth,
+                outerHeight: window.outerHeight
+            };
+        }
+
+        // Функция для форматирования сообщения
+        function formatScreenSizeMessage(sizes) {
+            return `📐 РАЗМЕРЫ ЭКРАНА:
+
+🖥️ Физический экран:
+Ширина: ${sizes.screenWidth}px
+Высота: ${sizes.screenHeight}px
+
+📋 Доступная область:
+Ширина: ${sizes.availableWidth}px
+Высота: ${sizes.availableHeight}px
+
+🪟 Окно браузера:
+Внутренняя ширина: ${sizes.windowWidth}px
+Внутренняя высота: ${sizes.windowHeight}px
+Внешняя ширина: ${sizes.outerWidth}px
+Внешняя высота: ${sizes.outerHeight}px`;
+        }
+
+        // Функция для обновления отображения текущего размера
+        function updateCurrentSizeDisplay() {
+            const sizes = getScreenSize();
+            currentSizeElement.innerHTML = `
+                ${sizes.windowWidth} × ${sizes.windowHeight}px (окно)<br>
+                ${sizes.screenWidth} × ${sizes.screenHeight}px (экран)
+            `;
+        }
+
+        // Обработчик для кнопки размера экрана
+        screenSizeBtn.addEventListener('click', function() {
+            const sizes = getScreenSize();
+            const message = formatScreenSizeMessage(sizes);
+            alert(message);
+        });
+
+        // Обработчик для кнопки уведомлений
+        notificationBtn.addEventListener('click', function() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    new Notification('Тест уведомлений', {
+                        body: 'Размер вашего экрана: ' + screen.width + '×' + screen.height + 'px',
+                        icon: 'https://img.icons8.com/fluency/48/000000/info.png'
+                    });
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            new Notification('Уведомления разрешены!');
+                        }
+                    });
+                }
+            } else {
+                alert('Браузер не поддерживает уведомления');
+            }
+        });
+
+        // Обработчик для кнопки геолокации
+        geolocationBtn.addEventListener('click', function() {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        alert(`📍 ВАШЕ МЕСТОПОЛОЖЕНИЕ:
+Широта: ${position.coords.latitude}
+Долгота: ${position.coords.longitude}
+Точность: ${position.coords.accuracy} метров`);
+                    },
+                    function(error) {
+                        alert('Ошибка получения геолокации: ' + error.message);
+                    }
+                );
+            } else {
+                alert('Геолокация не поддерживается браузером');
+            }
+        });
+
+        // Обновляем отображение при загрузке и изменении размера окна
+        window.addEventListener('load', updateCurrentSizeDisplay);
+        window.addEventListener('resize', updateCurrentSizeDisplay);
+
+        // Инициализация при загрузке
+        updateCurrentSizeDisplay();
+    </script>
+</body>
+</html>
